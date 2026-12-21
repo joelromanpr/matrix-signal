@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check release source and version
+        id: version
+        env:
+          RELEASE_PR: ${{ github.base_ref == 'main' }}
+          FROM_DEVELOPMENT: ${{ github.head_ref == 'development' && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
+            echo "::error::Use a stable major.minor.patch version in gradle.properties"
+            exit 1
+          }
+          if [[ "$RELEASE_PR" == true ]]; then
+            [[ "$FROM_DEVELOPMENT" == true ]] || {
+              echo "::error::Target development. Only the development branch can release to main."
+              exit 1
+            }
+            # The first parent of GitHub's PR merge commit is the base branch.
+            if git cat-file -e HEAD^1:gradle.properties 2>/dev/null; then
+              previous=$(git show HEAD^1:gradle.properties | sed -n 's/^version=//p')
+              dpkg --compare-versions "$version" gt "$previous" || {
+                echo "::error::Increase the plugin version beyond $previous before releasing"
+                exit 1
+              }
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Test, package and verify
+        run: ./gradlew test buildPlugin verifyPlugin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/distributions/matrix-signal-${{ steps.version.outputs.version }}.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      ZIP: matrix-signal-${{ needs.build.outputs.version }}.zip
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.ZIP }}
+          skip-decompress: true
+      - name: Publish the verified ZIP and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMITTED_AT: ${{ github.event.head_commit.timestamp }}
+        run: |
+          day=$(date -u -d "$COMMITTED_AT" +%F)
+          tag="$day-v$VERSION"
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          gh release create "$tag" "$ZIP" "$ZIP.sha256" --target "$GITHUB_SHA" \
+            --title "$day · Matrix Signal v$VERSION" --generate-notes --latest
