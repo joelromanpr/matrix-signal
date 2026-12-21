@@ -36,6 +36,10 @@ Rain runs only in visible main editors in the active window. Progress effects ap
 
 Matrix Signal targets IntelliJ Platform builds `262` through `263.*` (2026.2 and 2026.3). It only depends on the shared platform, so no Android or Kotlin plugin is required.
 
+## Community
+
+Join [GitHub Discussions](https://github.com/joelromanpr/matrix-signal/discussions) to ask for help, suggest an effect or share your setup. The [welcome post](https://github.com/joelromanpr/matrix-signal/discussions/3) explains where to post. Report reproducible bugs in [Issues](https://github.com/joelromanpr/matrix-signal/issues).
+
 ## Build and contribute
 
 Use JDK 25. The Gradle wrapper downloads IntelliJ IDEA 2026.2.7 on the first build.
