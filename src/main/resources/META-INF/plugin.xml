@@ -1,0 +1,40 @@
+<idea-plugin url="https://github.com/joelromanpr/matrix-signal">
+    <id>com.joelromanpr.matrix</id>
+    <name>Matrix Signal</name>
+    <vendor url="https://github.com/joelromanpr">Joel Roman</vendor>
+    <description><![CDATA[
+      <p>Give your IDE a soft green glow or fill the editor with digital rain. Matrix Signal lets you
+      choose each effect separately, with a live preview in Settings → Appearance &amp; Behavior → Matrix Signal.</p>
+      <ul>
+        <li>Use the dark theme with mint, cyan and amber syntax colors, or keep your existing theme.</li>
+        <li>Watch progress bars fill with tiny pixel glyphs.</li>
+        <li>Choose falling characters in the editor, the gutter, or both, and add a subtle scan under the caret.</li>
+        <li>See a small signal pulse as you move through code. Click the status bar meter to open settings.</li>
+        <li>Pick an effect color, tune rain density or freeze animation with reduced motion.</li>
+      </ul>
+      <p>Starts with progress bars and the status meter. Use Tools → Matrix Signal for quick access.
+      Settings stay local. No account or network connection is required.</p>
+    ]]></description>
+    <change-notes><![CDATA[
+      <p>Initial release with a dark theme, animated progress bars, editor and gutter rain, caret scan,
+      status meter, three presets and reduced motion.</p>
+    ]]></change-notes>
+    <depends>com.intellij.modules.platform</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <themeProvider id="com.joelromanpr.intellij.matrix" path="/themes/MatrixSignal.theme.json"/>
+        <applicationConfigurable parentId="appearance" id="com.joelromanpr.intellij.matrix"
+                                 instance="com.joelromanpr.intellij.matrix.MatrixConfigurable"
+                                 displayName="Matrix Signal"/>
+        <postStartupActivity implementation="com.joelromanpr.intellij.matrix.MatrixStartup"/>
+        <statusBarWidgetFactory id="MatrixSignal.Meter" implementation="com.joelromanpr.intellij.matrix.SignalMeterFactory"/>
+    </extensions>
+    <actions>
+        <group id="MatrixSignal.Tools" text="Matrix Signal" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="MatrixSignal.Settings" class="com.joelromanpr.intellij.matrix.MatrixActions$Settings"
+                    text="Matrix Signal Settings…" description="Choose which parts of the IDE show Matrix effects"/>
+            <action id="MatrixSignal.Motion" class="com.joelromanpr.intellij.matrix.MatrixActions$Motion"
+                    text="Reduce Matrix Motion" description="Freeze animated Matrix effects"/>
+        </group>
+    </actions>
+</idea-plugin>
