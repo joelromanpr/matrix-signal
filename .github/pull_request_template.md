@@ -2,7 +2,7 @@
 
 ## What changed and why?
 
-<!-- Link the issue if applicable. -->
+<!-- Link any related issue or discussion. -->
 
 ## How did you check it?
 
