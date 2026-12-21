@@ -1,0 +1,17 @@
+# Build outputs and local IDE files
+.gradle/
+.intellijPlatform/
+.idea/
+build/
+out/
+*.iml
+*.log
+.DS_Store
+
+# Local credentials and signing material
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.jks
