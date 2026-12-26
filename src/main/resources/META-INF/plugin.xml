@@ -16,8 +16,8 @@
       Settings stay local. No account or network connection is required.</p>
     ]]></description>
     <change-notes><![CDATA[
-      <p>Initial release with a dark theme, animated progress bars, editor and gutter rain, caret scan,
-      status meter, three presets and reduced motion.</p>
+      <p>Updated the plugin's test suite to JUnit 6.1.3. The theme, effects and IDE compatibility
+      are unchanged.</p>
     ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <extensions defaultExtensionNs="com.intellij">
