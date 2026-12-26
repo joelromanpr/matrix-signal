@@ -1,13 +1,19 @@
 # Contributing to Matrix Signal
 
-Start with a [bug report or feature idea](https://github.com/joelromanpr/matrix-signal/issues). For a small fix, you can open a pull request directly. For a larger change, describe how it affects editing, performance or accessibility before starting work.
+Small fixes can go straight to a pull request. For larger changes, search [GitHub Discussions](https://github.com/joelromanpr/matrix-signal/discussions) for an existing conversation or start one.
+
+- **Bugs** — Search [Issues](https://github.com/joelromanpr/matrix-signal/issues) first. Include your IDE build, plugin version, steps to reproduce and the expected and actual results.
+- **New features** — Share the use case in [Feature ideas](https://github.com/joelromanpr/matrix-signal/discussions/categories/feature-ideas).
+- **Implementation** — Use [Development](https://github.com/joelromanpr/matrix-signal/discussions/categories/development) to discuss the approach and any impact on editing, performance or accessibility.
+
+For setup questions, screenshots and other topics, see [where to post](https://github.com/joelromanpr/matrix-signal/discussions/3).
 
 ## From a branch to a pull request
 
 1. Fork the repository if you need write access. Branch from the latest `development`.
 2. Name the branch `<handle>/<type>/<short-description>`. Use `feat`, `fix`, `docs` or `chore`.
 3. Keep each commit focused. Use a short subject such as `fix: stop rain when the editor loses focus`.
-4. Open a pull request **into `development`**. Describe the user-visible change, the checks you ran and any limitations. Use sample code in screenshots. Leave the version and release notes to the maintainer.
+4. Open a pull request **into `development`**. Link any related issue or discussion. Describe the user-visible change, the checks you ran and any limitations. Use sample code in screenshots. Leave the version and release notes to the maintainer.
 
 ```sh
 git switch development
